@@ -169,7 +169,7 @@ $Batch5 = @(
     'com.heytap.browser'               # 系统浏览器
     'com.heytap.pictorial'             # 乐划锁屏
     'com.nearme.instant.platform'      # 快应用平台（负一屏快递卡片失效）
-    'com.nearme.instant.card'          # 快应用卡片服务
+    'com.nearme.instant.card'          # 流体云 Seedling 卡片公共渲染服务（CardService）：冻结后所有流体云卡片（通知/媒体胶囊）消失；disable 被 ColorOS 17 保护拒绝，suspend 可行
     'com.oppo.instant.local.service'   # 快应用本地服务
     'com.heytap.accessory'             # 欢太配件服务（使用 OPPO/一加耳机或手表切勿禁！）
     'com.oplus.smartengine'            # 智能引擎（保守 disable，若掉帧/动画异常请启用）

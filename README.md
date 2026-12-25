@@ -44,7 +44,7 @@
 | `2B` | 预装第三方商业 App（16 个） | **逐项询问（默认保留）** | 防误删正在用的小红书/抖音/美团/拼多多；纯第三方卸后需从商店重装 |
 | `3` | AI/智慧服务/负一屏（15 个） | 仅禁用 | 低；含小布语音 `speechassist`、AON 视觉、识屏直达、AI 套件与负一屏 |
 | `4` | 按需功能组件（26 个） | 仅禁用 | 按需；含流体云/智慧建议 `pantanal.ums`、情景服务、跨屏互联、侧边栏等，对应功能会失效 |
-| `5` | 谨慎档（20 个） | 仅禁用 | 高；影响网络定位精度、浏览器、快应用全家桶、穿戴配件（用 OPPO/一加耳机手表切勿禁 `heytap.accessory`） |
+| `5` | 谨慎档（20 个） | 仅禁用 | 高；影响网络定位精度、浏览器、快应用全家桶、穿戴配件（用 OPPO/一加耳机手表切勿禁 `heytap.accessory`）；`instant.card` 为流体云渲染服务，想保留流体云勿选 |
 
 > 组合输入示例：输入 `1,2A,3` 或 `12A3`。直接输入 `12` 时默认映射为 `1 + 2A`，**绝不会**自动跑 `2B` 误删你正在用的商业 App。
 
@@ -74,7 +74,11 @@
 3. **静默自动更新“复活”机制（v2.0 实机发现）**：
    - 即使你禁用了 `com.heytap.mcs`、`com.coloros.assistantscreen`、`com.oplus.aiunit`、`com.oplus.appdetail` 等包，**`com.heytap.market`（软件商店）和 `com.oplus.sau`（系统组件更新）** 仍会在后台将其覆盖更新至 `/data/app`（`UPDATED_SYSTEM_APP`）并**重新启回 `enabled=0`**（真机实测 `com.heytap.mcs` 复活后 5 天内触发 **2492 次 Alarm 唤醒**，排全机第一）。
    - **v2.0 对策**：关闭商店自动更新 + 定期运行 `freeze-keep.ps1 -CheckOnly` 巡检复活包，必要时加 `-ReapplyRevived` 一键重禁。
-4. 另：`getprop ro.serialno` 在 ColorOS 返回的是 ADB 设备 ID 而非真实 SN，验机请拨 `*#06#` 对比后壳标签。
+4. **流体云（实时活动胶囊）依赖链与开关（2026-12-25 真机逆向实测）**：
+   - 通知类胶囊（第三方通知接管）与媒体类胶囊（音乐等 MediaSession）都依赖 `com.nearme.instant.card`（`/product/app/CardService`，流体云 Seedling 卡片公共渲染服务）——**冻结它 = 全部流体云卡片消失**，SystemUI 日志会反复尝试唤醒失败。包名像快应用卡片，实为流体云渲染底座（批 5 注释已勘误）。
+   - 媒体胶囊另有独立开关 `mediaControllerSetting`：SystemUI 仅在启动时经 `content://com.oplus.pantanal.ums.statictis`（`queryFluidCloud`，媒体 serviceId `268452006`）查询并缓存，重试耗尽会回退默认 `false`。该 provider 需 `com.oplus.permission.safe.ASSISTANT` 权限，**ADB shell 无法读写**；管理入口 `am start -a com.android.settings.action.MINI_CAPSULE`（设置 → 通知与状态栏 → 流体云/胶囊管理，含 per-app 开关列表），开关改动会经 observer 触发 SystemUI 重查。
+   - **不用流体云的推荐姿势**：批 4 禁 `pantanal.ums` + `sceneservice`（`disable-user` 生效，重启不重置）+ 批 5 处理 `instant.card`（disable 被保护拒绝，`pm suspend` 可行，重启可能重置，跑 `freeze-keep.ps1` 补刀）。真机实测三件套处理后进程归零、`dropbox` 0 崩溃 0 ANR、释放常驻约 600 MB；所有流体云形态随之消失，属预期。
+5. 另：`getprop ro.serialno` 在 ColorOS 返回的是 ADB 设备 ID 而非真实 SN，验机请拨 `*#06#` 对比后壳标签。
 
 ## 小白 ADB 连接排查指南（解决“未检测到已授权设备”）
 
