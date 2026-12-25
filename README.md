@@ -77,7 +77,8 @@
 4. **流体云（实时活动胶囊）依赖链与开关（2026-12-25 真机逆向实测）**：
    - 通知类胶囊（第三方通知接管）与媒体类胶囊（音乐等 MediaSession）都依赖 `com.nearme.instant.card`（`/product/app/CardService`，流体云 Seedling 卡片公共渲染服务）——**冻结它 = 全部流体云卡片消失**，SystemUI 日志会反复尝试唤醒失败。包名像快应用卡片，实为流体云渲染底座（批 5 注释已勘误）。
    - 媒体胶囊另有独立开关 `mediaControllerSetting`：SystemUI 仅在启动时经 `content://com.oplus.pantanal.ums.statictis`（`queryFluidCloud`，媒体 serviceId `268452006`）查询并缓存，重试耗尽会回退默认 `false`。该 provider 需 `com.oplus.permission.safe.ASSISTANT` 权限，**ADB shell 无法读写**；管理入口 `am start -a com.android.settings.action.MINI_CAPSULE`（设置 → 通知与状态栏 → 流体云/胶囊管理，含 per-app 开关列表），开关改动会经 observer 触发 SystemUI 重查。
-   - **不用流体云的推荐姿势**：批 4 禁 `pantanal.ums` + `sceneservice`（`disable-user` 生效，重启不重置）+ 批 5 处理 `instant.card`（disable 被保护拒绝，`pm suspend` 可行，重启可能重置，跑 `freeze-keep.ps1` 补刀）。真机实测三件套处理后进程归零、`dropbox` 0 崩溃 0 ANR、释放常驻约 600 MB；所有流体云形态随之消失，属预期。
+   - **不用流体云的推荐姿势**：批 4 禁 `pantanal.ums` + `sceneservice`（`disable-user` 生效，重启不重置）+ 批 5 处理 `instant.card`（disable 被保护拒绝，`pm suspend` 可行，重启可能重置，跑 `freeze-keep.ps1` 补刀）。真机实测三件套处理后进程归零、`dropbox` 0 崩溃 0 ANR；所有流体云形态随之消失，属预期。
+   - **`pantanal.ums` 无法彻底杀死（2026-12-25 实测极限）**：即使 `suspended=true` + 移除其通知监听资格（`settings put secure enabled_notification_listeners`）+ `force-stop`，SystemUI（`seedling_client_notification` 通道）与你保留的负一屏（`assistantscreen.AlwaysPuller`）仍会以 binder 常驻绑定其 `CardComponentService` 在几秒内拉起进程（“负一屏卡片数据源就是 UMS”）；组件级 `pm disable` 亦被拒（`Shell cannot change component state`）。**无 root 的最优解**：接受它以 suspended + 无监听 + restricted 桶的压制态常驻（约 220 MB，原 416 MB），重启后跑 `freeze-keep.ps1` 补刀。
 5. 另：`getprop ro.serialno` 在 ColorOS 返回的是 ADB 设备 ID 而非真实 SN，验机请拨 `*#06#` 对比后壳标签。
 
 ## 小白 ADB 连接排查指南（解决“未检测到已授权设备”）

@@ -308,7 +308,7 @@ $reviveCheckSet = New-Object 'System.Collections.Generic.HashSet[string]' ([Syst
 foreach ($p in $disableTargets) { [void]$reviveCheckSet.Add($p) }
 foreach ($p in $KnownWatchPkgs) { [void]$reviveCheckSet.Add($p) }
 
-Write-Host "`n--- 二、自动更新复活（SAU / 软件商店）与活跃组件巡检 ---" -ForegroundColor Cyan
+Write-Host "`n--- 二、复活与活跃组件巡检（caller 为历史变更记录；是否刚被更新应对比包的 lastUpdateTime 时间戳）---" -ForegroundColor Cyan
 $revivedList = @()
 foreach ($p in ($reviveCheckSet | Sort-Object)) {
     if ($suspendTargets.Contains($p)) { continue }
@@ -319,7 +319,7 @@ foreach ($p in ($reviveCheckSet | Sort-Object)) {
         $isFromLog = $disableTargets.Contains($p)
         $isUpdaterCaller = $info.LastCaller -match 'com\.oplus\.sau|com\.heytap\.market'
         if ($isFromLog -or $isUpdaterCaller -or $rssMB -gt 0) {
-            $tag = if ($isFromLog) { '[日志已禁却复活]' } elseif ($isUpdaterCaller) { '[商店/SAU更新活跃]' } else { '[运行中]' }
+            $tag = if ($isFromLog) { '[日志已禁却复活]' } elseif ($isUpdaterCaller) { '[历史被商店/SAU改]' } else { '[运行中]' }
             $callerNote = if ($info.LastCaller) { "caller=$($info.LastCaller)" } else { '默认启用' }
             $runNote = if ($rssMB -gt 0) { "RUNNING ${rssMB}MB" } else { 'idle' }
             $updNote = if ($info.IsUpdatedSystem) { 'UPD_SYS' } else { 'SYS' }
